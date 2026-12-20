@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+import httpx
 import yaml
 from pydantic import BaseModel, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -23,7 +24,9 @@ class Settings(BaseSettings):
     zones_file: Path = REPO_ROOT / "configs" / "zones.yaml"
     http_timeout_s: float = 60.0
     # Generic client name only: no personal contact details in outbound requests.
-    user_agent: str = "ne-loadforecast/0.1"
+    # EIA's firewall returns 403 for "ne-loadforecast/0.1" alone (seen 2026-12); it accepts
+    # the conventional form that also names the HTTP library.
+    user_agent: str = f"ne-loadforecast/0.1 python-httpx/{httpx.__version__}"
 
 
 class Station(BaseModel):
