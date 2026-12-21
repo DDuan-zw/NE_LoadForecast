@@ -3,9 +3,11 @@ from collections.abc import Callable
 from datetime import date
 
 import pandas as pd
+import pytest
 
 from ne_loadforecast.config import Station
 from ne_loadforecast.contracts import WeatherSchema
+from ne_loadforecast.ingest import openmeteo
 from ne_loadforecast.ingest.openmeteo import WEATHER_COLUMNS, _params, _parse_one
 
 Read = Callable[[str], bytes]
@@ -19,6 +21,13 @@ def test_day_ahead_params_request_previous_day_variables() -> None:
     assert all(v.endswith("_previous_day1") for v in p["hourly"].split(","))
     assert p["latitude"] == "42.3600,40.7800"
     assert p["end_date"] == "2025-02-01"  # one extra day for the radiation shift
+
+
+def test_end_date_is_capped_at_today_in_utc(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Requests use timezone=GMT, so "today" must be the UTC date, whatever the host's zone."""
+    monkeypatch.setattr(openmeteo, "today_utc", lambda: date(2025, 1, 10))
+    p = _params("observed", [BOSTON], date(2025, 1, 1), date(2025, 1, 31), 3, None)
+    assert p["end_date"] == "2025-01-10"
 
 
 def test_parse_previous_runs_fixture(fixture_bytes: Read) -> None:

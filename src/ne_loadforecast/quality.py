@@ -107,7 +107,7 @@ def build_report(lake: Lake | None = None) -> str:
         if wx.empty:
             continue
         wx = wx.assign(year=wx["ts_utc"].dt.year)
-        cols = ["temp_f", "dewpoint_f", "wind_mph", "cloud_pct", "ghi_wm2"]
+        cols = ["temp_f", "dewpoint_f", "rh_pct", "wind_mph", "cloud_pct", "ghi_wm2"]
         section(
             f"Weather {name}: non-null share by year",
             wx.groupby("year")[cols].count().div(wx.groupby("year").size(), axis=0).round(3),

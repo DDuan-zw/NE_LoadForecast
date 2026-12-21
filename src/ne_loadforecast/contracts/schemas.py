@@ -60,6 +60,10 @@ class LoadForecastSchema(pa.DataFrameModel):
     def unique_key(cls, df: pd.DataFrame) -> pd.Series:
         return ~df.duplicated(["issue_date", "ts_utc", "area", "source"])
 
+    @pa.dataframe_check
+    def area_in_ba(cls, df: pd.DataFrame) -> pd.Series:
+        return df["area"].str.split(".").str[0] == df["ba"]
+
     class Config:
         strict = True
         coerce = True
@@ -73,6 +77,10 @@ class EiaRegionSchema(pa.DataFrameModel):
     type: Series[str] = pa.Field(isin=["D", "DF", "NG", "TI"])
     value_mw: Series[float] = pa.Field(nullable=True)
     source: Series[str]
+
+    @pa.check("ts_utc")
+    def hourly(cls, s: pd.Series) -> pd.Series:
+        return _on_the_hour(s)
 
     @pa.dataframe_check
     def unique_key(cls, df: pd.DataFrame) -> pd.Series:
