@@ -34,6 +34,7 @@ Data lands in `data/lake/raw/<source>/<dataset>/<YYYY-MM>.parquet`, or in Azure 
 - `ts_utc` = **start** of the hourly interval, in UTC. DST is handled at the parser boundary and tested on both transition days.
 - Every frame is validated against a Pandera contract (`src/ne_loadforecast/contracts`) before it is written.
 - Monthly partitions are rewritten whole, so ingest jobs are idempotent.
+- Partition months are **UTC** months, except for NYISO. NYISO publishes Eastern Time daily files, so `nyiso/pal_integrated/<YYYY-MM>` holds an Eastern Time month (about 05:00 UTC on the 1st to 04:00 UTC on the 1st of the next month), and `nyiso/isolf/<YYYY-MM>` is keyed by forecast issue month. Read the whole glob and filter on `ts_utc`, rather than selecting partitions by name.
 
 ## Roadmap
 - [x] 0. Scaffold: uv, ruff, mypy, pytest, CI, docker-compose

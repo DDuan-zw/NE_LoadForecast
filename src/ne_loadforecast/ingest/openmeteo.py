@@ -26,6 +26,7 @@ import pandas as pd
 
 from ne_loadforecast.config import Station
 from ne_loadforecast.ingest.http import get
+from ne_loadforecast.timeutils import today_utc
 
 log = logging.getLogger(__name__)
 
@@ -108,7 +109,9 @@ def _params(
         assert start is not None and end is not None
         # +1 day so the radiation back-shift has a value for the final hour.
         params["start_date"] = start.isoformat()
-        params["end_date"] = min(end + timedelta(days=1), date.today()).isoformat()
+        # Capped at today in UTC: the request uses timezone=GMT, and the host's own zone
+        # differs between a laptop (ET) and CI or Azure (UTC).
+        params["end_date"] = min(end + timedelta(days=1), today_utc()).isoformat()
     if model:
         params["models"] = model
     return params

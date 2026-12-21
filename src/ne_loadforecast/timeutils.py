@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 MARKET_TZ = ZoneInfo("America/New_York")
@@ -10,6 +10,11 @@ MARKET_TZ = ZoneInfo("America/New_York")
 
 def today_market() -> date:
     return datetime.now(MARKET_TZ).date()
+
+
+def today_utc() -> date:
+    """Today's date in UTC, the same on every host (laptop, CI, Azure)."""
+    return datetime.now(UTC).date()
 
 
 def month_start(d: date) -> date:
